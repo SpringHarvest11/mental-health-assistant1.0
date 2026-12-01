@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.nie.mentalserver.mapper.PsychologicalChatMapper">
+
+    <select id="listAdminSessions" resultType="com.nie.mentalpojo.vo.PageSessionMessageVO">
+        SELECT
+            cs.id,
+            cs.session_title,
+            cs.started_at,
+            u.nickname AS user_nickname,
+            (SELECT MAX(m.created_at)
+                FROM consultation_message m
+                WHERE m.session_id = cs.id)
+            AS last_message_time,
+            (SELECT m.content
+                FROM consultation_message m
+                WHERE m.session_id = cs.id
+                ORDER BY m.created_at DESC, m.id DESC
+                LIMIT 1)
+            AS last_message_content,
+            (SELECT COUNT(*)
+                FROM consultation_message m
+                WHERE m.session_id = cs.id)
+            AS message_count,
+            TIMESTAMPDIFF(
+                MINUTE,
+                cs.started_at,
+                COALESCE((SELECT MAX(m.created_at)
+                FROM consultation_message m
+                WHERE m.session_id = cs.id), cs.started_at) )
+            AS duration_minutes
+        FROM consultation_session cs
+        LEFT JOIN user u ON u.id = cs.user_id
+        ORDER BY last_message_time DESC, cs.id DESC
+    </select>
+
+
+    <select id="listUserSessions" resultType="com.nie.mentalpojo.vo.PageSessionMessageVO">
+        SELECT
+            cs.id,
+            cs.session_title,
+            cs.started_at,
+            u.nickname AS user_nickname,
+            (SELECT MAX(m.created_at)
+                FROM consultation_message m
+                WHERE m.session_id = cs.id)
+            AS last_message_time,
+            (SELECT m.content
+                FROM consultation_message m
+                WHERE m.session_id = cs.id
+                ORDER BY m.created_at DESC, m.id DESC
+                LIMIT 1)
+            AS last_message_content,
+            (SELECT COUNT(*)
+                FROM consultation_message m
+                WHERE m.session_id = cs.id)
+            AS message_count,
+            TIMESTAMPDIFF(
+                MINUTE,
+                cs.started_at,
+                COALESCE((SELECT MAX(m.created_at)
+                FROM consultation_message m
+                WHERE m.session_id = cs.id), cs.started_at)
+                )
+        AS duration_minutes
+        FROM consultation_session cs
+        LEFT JOIN user u ON u.id = cs.user_id
+        WHERE cs.user_id = #{userId}
+        ORDER BY last_message_time DESC, cs.id DESC
+    </select>
+
+    <select id="getMessagesBySessionId" resultType="com.nie.mentalpojo.vo.HistoricalMessagesVO">
+        SELECT cm.id, cm.sender_type, cm.content, cm.created_at
+        FROM consultation_message cm
+        JOIN consultation_session cs ON cm.session_id = cs.id
+        WHERE cm.session_id = #{sessionId}
+        <if test="userType == null or userType != 2">
+            AND cs.user_id = #{userId}
+        </if>
+        ORDER BY cm.created_at ASC, cm.id ASC
+    </select>
+
+
+</mapper>

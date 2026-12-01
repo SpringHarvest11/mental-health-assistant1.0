@@ -1,0 +1,33 @@
+# === 操作系统 ===
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# === IDE ===
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+
+# === 日志 ===
+*.log
+logs/
+
+# === 本地敏感配置（子目录 .gitignore 已覆盖，这里双保险） ===
+**/application-dev.yml
+**/application-dev.properties
+**/application-local.yml
+**/application-local.yaml
+**/application-local.properties
+.env
+!.env.example
+
+# === 构建产物（前后端各自 .gitignore 已覆盖，这里双保险） ===
+target/
+build/
+node_modules/
+dist/
+dist-ssr/
+*.jar
+*.war
